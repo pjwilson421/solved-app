@@ -592,7 +592,7 @@ function Canvas({ board, page, project, settings }) {
             onNodeDragStop={onNodeDragStop}
             minZoom={0.05} maxZoom={6}
             panOnScroll={!settings.scrollZoom} zoomOnScroll={settings.scrollZoom} zoomOnPinch
-            selectionOnDrag={tool === 'select'} panOnDrag={[1, 2]}
+            selectionOnDrag={tool === 'select'} panOnDrag={[1]}
             snapToGrid={settings.snap} snapGrid={[24, 24]}
             deleteKeyCode={['Backspace', 'Delete']} proOptions={{ hideAttribution: true }}
           >
