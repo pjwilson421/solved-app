@@ -44,13 +44,13 @@ function Picker({ onPick, onClose }) {
   );
 }
 
-function Slot({ url, label, onSet, onClear }) {
+function Slot({ url, label, onSet, onClear, onImageLoad }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="slot-wrap">
       {url ? (
         <div className="slot filled">
-          <img src={url} alt="" />
+          <img src={url} alt="" onLoad={onImageLoad} />
           <button className="slot-x nodrag" onClick={onClear} aria-label="Remove">{I.close({ size: 10, sw: 2.4 })}</button>
         </div>
       ) : (
@@ -62,10 +62,20 @@ function Slot({ url, label, onSet, onClear }) {
   );
 }
 
-const Prompt = ({ value, onChange, placeholder }) => (
-  <textarea className="field nodrag nowheel" rows={3} value={value || ''} placeholder={placeholder}
-    onKeyDown={e => e.stopPropagation()} onChange={e => onChange(e.target.value)} />
-);
+function Prompt({ value, onChange, placeholder }) {
+  // Update the textarea in the input event. React Flow can publish node data
+  // later, which would otherwise move the caret to the end of the controlled field.
+  const [draft, setDraft] = useState(value || '');
+  useEffect(() => { setDraft(value || ''); }, [value]);
+  return (
+    <textarea className="field nodrag nowheel" rows={3} value={draft} placeholder={placeholder}
+      onKeyDown={e => e.stopPropagation()} onChange={e => {
+        const next = e.currentTarget.value;
+        setDraft(next);
+        onChange(next);
+      }} />
+  );
+}
 
 function NodeMenu({ id, data }) {
   const { act } = useBoard();
@@ -81,7 +91,7 @@ function NodeMenu({ id, data }) {
 
 export function ImageNode({ id, data, selected }) {
   const { updateNodeData } = useReactFlow();
-  const { run } = useBoard();
+  const { run, patch } = useBoard();
   const set = p => updateNodeData(id, p);
   const refs = data.refs || [];
   const [adv, setAdv] = useState(false);
@@ -101,7 +111,7 @@ export function ImageNode({ id, data, selected }) {
         {refs.length < 16 && <Slot onSet={u => set({ refs: [...refs, u] })} />}
       </div>
       <div className="label">Instruction</div>
-      <Prompt value={data.prompt} onChange={v => set({ prompt: v })} placeholder="Describe the image…" />
+      <Prompt value={data.prompt} onChange={v => patch(id, { prompt: v })} placeholder="Describe the image…" />
       <button className="adv nodrag" onClick={() => setAdv(a => !a)}>Advanced <span className={'adv-chev' + (adv ? ' on' : '')}>{I.right({ size: 12 })}</span></button>
       {adv && (
         <div className="adv-body nodrag">
@@ -123,7 +133,7 @@ export function ImageNode({ id, data, selected }) {
 
 export function VideoNode({ id, data, selected }) {
   const { updateNodeData } = useReactFlow();
-  const { run } = useBoard();
+  const { run, patch } = useBoard();
   const set = p => updateNodeData(id, p);
   const model = VIDEO_MODELS[data.model]?.on ? data.model : 'kling3';
   const m = VIDEO_MODELS[model];
@@ -138,27 +148,34 @@ export function VideoNode({ id, data, selected }) {
         </div>
         <NodeMenu id={id} data={data} />
       </div>
-      {m.needsFrame && (
+      {(m.needsFrame || m.optionalFrames) && (
         <>
           <div className="label">Frames</div>
           <div className="tray">
-            <Slot url={data.start} label="Start" onSet={u => set({ start: u })} onClear={() => set({ start: null })} />
-            <Slot url={data.end} label="End" onSet={u => set({ end: u })} onClear={() => set({ end: null })} />
+            <Slot url={data.start} label="Start" onSet={u => set({ start: u, startAspect: null })}
+              onClear={() => set({ start: null, end: null, startAspect: null })}
+              onImageLoad={e => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                const aspect = w + ':' + h;
+                if (w && h && data.startAspect !== aspect) patch(id, { startAspect: aspect });
+              }} />
+            {data.start && <Slot url={data.end} label="End" onSet={u => set({ end: u })} onClear={() => set({ end: null })} />}
           </div>
         </>
       )}
       <div className="label">Instruction</div>
-      <Prompt value={data.prompt} onChange={v => set({ prompt: v })} placeholder="Describe the shot and camera move…" />
+      <Prompt value={data.prompt} onChange={v => patch(id, { prompt: v })} placeholder="Describe the shot and camera move…" />
       <div className="node-foot">
         <div className="pills">
           <Pill value={data.duration || m.min} options={durations} onChange={v => set({ duration: v })} label="Duration" />
-          {!m.needsFrame && <Pill value={data.ratio || '16:9'} options={m.ratios} onChange={v => set({ ratio: v })} label="Aspect ratio" />}
-          {!m.needsFrame && <Pill value={data.res || '1080p'} options={m.res} onChange={v => set({ res: v })} label="Resolution" />}
+          {m.ratios && !data.start && <Pill value={data.ratio || '16:9'} options={m.ratios} onChange={v => set({ ratio: v })} label="Aspect ratio" />}
+          {m.res && <Pill value={data.res || '1080p'} options={m.res} onChange={v => set({ res: v })} label="Resolution" />}
           <Pill value={data.sound === 'on' ? 'on' : 'off'} options={[{ value: 'on', label: 'Sound' }, { value: 'off', label: 'No sound' }]} onChange={v => set({ sound: v })} label="Sound" />
         </div>
         <button className="go nodrag" disabled={!ready} onClick={() => run(id)}>Create</button>
       </div>
       {m.needsFrame && !data.start && <div className="hint">Add a start frame.</div>}
+      {m.optionalFrames && data.start && <div className="hint">Framing follows the start image.</div>}
       {data.error && <div className="err">{data.error}</div>}
     </div>
   );

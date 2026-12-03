@@ -10,7 +10,7 @@ export const IMAGE_MODELS = [
 ];
 export const VIDEO_MODELS = {
   kling3: { name: 'Kling 3.0', min: 3, max: 15, needsFrame: true, on: true },
-  seedance: { name: 'Seedance 2.5', min: 4, max: 30, needsFrame: false, on: true, ratios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'], res: ['480p', '720p', '1080p'] },
+  seedance: { name: 'Seedance 2.5', min: 4, max: 30, optionalFrames: true, on: true, ratios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'], res: ['480p', '720p', '1080p'] },
   veo: { name: 'Veo 3.1' },
   kling4: { name: 'Kling 4.0' },
   minimax: { name: 'MiniMax' },

@@ -129,7 +129,7 @@ function Canvas({ board, page, project, settings }) {
     const src = override || getNode(nid);
     if (!src) return;
     const d = src.data, isVideo = src.type === 'video';
-    const aspect = isVideo ? (d.model === 'seedance' ? d.ratio || '16:9' : d.startAspect || '16:9') : d.aspect || '16:9';
+    const aspect = isVideo ? (d.start ? d.startAspect || '16:9' : d.ratio || '16:9') : d.aspect || '16:9';
     const modelName = isVideo ? VIDEO_MODELS[d.model || 'kling3']?.name : IMAGE_MODELS.find(m => m.key === (d.model || 'gpt_image_2_5'))?.name;
     const res = { id: uid(), type: 'result', position: placeResult(src, aspect), width: RESULT_W,
       data: { status: 'pending', source: src.id, aspect, kind: isVideo ? 'video' : 'image', title: d.title || (isVideo ? 'Video' : 'Image'), modelName, prompt: d.prompt, created: Date.now() } };
@@ -531,7 +531,7 @@ function Canvas({ board, page, project, settings }) {
 
   const singleResult = (() => { const s = nodes.filter(n => n.selected); return s.length === 1 && s[0].type === 'result' && s[0].data.url ? s[0] : null; })();
   const ctx = useMemo(() => ({}), []);
-  Object.assign(ctx, { run, media, upload, act, imageMenu, single, openMenu, say });
+  Object.assign(ctx, { run, patch, media, upload, act, imageMenu, single, openMenu, say });
 
   const lightboxNode = modal?.kind === 'lightbox' && getNode(modal.id);
   const editNode = (modal?.kind === 'crop' || modal?.kind === 'annotate') && getNode(modal.id);
