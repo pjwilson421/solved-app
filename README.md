@@ -38,6 +38,8 @@ Two paths, both handled in `middleware.js`:
 
 ## Environment variables
 
+Nuance live conversations are available at `/studio/#/live` and from the sidebar. Set `NUANCE_API_KEY` in the Vercel `solved-studio` project's server environment. The authenticated `/studio/api/nuance-token` route exchanges it for a temporary session token; the API key never goes to the browser. Calls start only on click, with the microphone on and camera off, and last at most five minutes. Leaving the page hangs up. Transcripts are displayed in memory only.
+
 | Variable | Required | Notes |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Yes | Claude text/photo analysis and brief import. |

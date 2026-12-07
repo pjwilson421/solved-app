@@ -15,6 +15,7 @@ export function Sidebar({ active }) {
       </div>
       <nav className="side-nav">
         <Item id="projects" icon="folder" label="Projects" />
+        <Item id="live" icon="video" label="Live conversation" />
       </nav>
       <div className="side-foot">
         <a className="nav" href="/studio/classic.html">{I.clock({ size: 16 })}<span>Classic studio</span></a>

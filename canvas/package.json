@@ -10,6 +10,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@nuancelabs/js-sdk": "0.40.0",
     "@xyflow/react": "^12.12.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -1,0 +1,18 @@
+.live-page { max-width: 1000px; margin: 0 auto; padding: 48px 36px; }
+.live-page header { margin-bottom: 28px; }
+.live-page h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; margin: 10px 0; }
+.live-page header p, .live-note { color: var(--ink2); line-height: 1.6; }
+.live-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; }
+.live-stage { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 16px; background: #171719; color: #ddd; }
+.live-stage video { width: 100%; height: 100%; object-fit: contain; }
+.live-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.live-symbol { font-size: 48px; color: #a3a3a8; }
+.live-controls { display: flex; align-items: center; gap: 18px; margin: 22px 0 14px; }
+.live-action { background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 13px 22px; font: inherit; font-weight: 600; cursor: pointer; }
+.live-action:disabled { opacity: .5; cursor: wait; }
+.live-controls span, .live-note { font-size: 13px; }
+.live-error { color: #b3232c; padding: 12px 16px; background: #ffdddd; border-radius: 8px; }
+.live-transcript { margin-top: 24px; padding: 20px; background: var(--panel); border-radius: 12px; }
+.live-transcript summary { cursor: pointer; font-weight: 600; }
+.live-transcript p { white-space: pre-wrap; line-height: 1.6; max-height: 300px; overflow-y: auto; }
+@media (max-width: 600px) { .live-page { padding: 28px 16px; } .live-stage { aspect-ratio: 1; } .live-controls { flex-wrap: wrap; gap: 12px; } }

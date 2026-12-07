@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@xyflow/react/dist/style.css';
 import './styles.css';
@@ -7,6 +7,7 @@ import { Projects } from './Projects.jsx';
 import { Project } from './Project.jsx';
 import { Board } from './Board.jsx';
 import { useStore, createBoard } from './store.js';
+const LiveConversation = lazy(() => import('./LiveConversation.jsx').then(m => ({ default: m.LiveConversation })));
 
 // Hash routes: #/projects · #/p/<projectId> · #/b/<boardId>
 function useRoute() {
@@ -31,7 +32,7 @@ function App() {
     <div className="shell">
       <Sidebar active={view === 'p' ? 'projects' : view} />
       <main className="main">
-        {view === 'p' && id ? <Project id={id} /> : <Projects />}
+        {view === 'live' ? <Suspense fallback={<p style={{ padding: 36 }}>Loading conversation…</p>}><LiveConversation /></Suspense> : view === 'p' && id ? <Project id={id} /> : <Projects />}
       </main>
     </div>
   );
